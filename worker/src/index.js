@@ -5,13 +5,23 @@ import { pruneOldChecks } from './retention.js';
 
 const INTERVAL_MIN = Number(process.env.CHECK_INTERVAL_MINUTES || 5);
 const PRUNE_INTERVAL_MS = 24 * 60 * 60 * 1000; // once a day
-const CONSECUTIVE_THRESHOLD = 2; //checks must agree before we alert
+const CONSECUTIVE_THRESHOLD = 2; // checks must agree before we alert
+const QUIET_HOURS_START = 2; // 2am local time
+const QUIET_HOURS_END = 3;   // 3am local time - alerts suppressed in this window (nightly backup window)
+
+// tracks whether a down alert has already been sent for the site's CURRENT outage streak,
+// so quiet hours can suppress sending without losing track of whether one is still owed
+const alertedDown = new Map();
+
+function inQuietHours() {
+  const hour = new Date().getHours();
+  return hour >= QUIET_HOURS_START && hour < QUIET_HOURS_END;
+}
 
 async function runOnce() {
   const { rows: sites } = await pool.query('select id, name, url from sites');
 
   for (const site of sites) {
-    // how many consecutive non-up checks immediately precede this one
     const { rows: recent } = await pool.query(
       'select status from checks where site_id = $1 order by checked_at desc limit 10',
       [site.id]
@@ -32,9 +42,11 @@ async function runOnce() {
 
     if (result.status !== 'up') {
       const newStreak = downStreak + 1;
-      // only alert the moment the outage is confirmed (crosses the threshold),
-      // not on the first blip and not again on every check during a sustained outage
-      if (newStreak === CONSECUTIVE_THRESHOLD) {
+      const alreadyAlerted = alertedDown.get(site.id) === true;
+
+      // fire as soon as the outage is confirmed (threshold met) and not already alerted -
+      // this also naturally catches an outage that started during quiet hours once the window ends
+      if (newStreak >= CONSECUTIVE_THRESHOLD && !alreadyAlerted && !inQuietHours()) {
         const subject = `${site.name} is ${result.status}`;
         const body = [
           `${site.url} returned ${result.httpStatus ?? 'no response'}.`,
@@ -45,16 +57,19 @@ async function runOnce() {
           .join('\n');
 
         sendAlert(subject, body).catch((err) => console.error('alert email failed:', err));
+        alertedDown.set(site.id, true);
       }
-    } else if (downStreak >= CONSECUTIVE_THRESHOLD) {
-      // only send a recovery alert if the outage was actually confirmed/alerted in the first place
-      const subject = `${site.name} is back up`;
-      const body = [
-        `${site.url} is responding normally again (HTTP ${result.httpStatus ?? 'unknown'}).`,
-        `Checked at ${new Date().toISOString()}.`
-      ].join('\n');
+    } else {
+      if (alertedDown.get(site.id) === true && !inQuietHours()) {
+        const subject = `${site.name} is back up`;
+        const body = [
+          `${site.url} is responding normally again (HTTP ${result.httpStatus ?? 'unknown'}).`,
+          `Checked at ${new Date().toISOString()}.`
+        ].join('\n');
 
-      sendAlert(subject, body).catch((err) => console.error('alert email failed:', err));
+        sendAlert(subject, body).catch((err) => console.error('alert email failed:', err));
+      }
+      alertedDown.set(site.id, false);
     }
 
     console.log(`[${new Date().toISOString()}] ${site.name}: ${result.status}`);
