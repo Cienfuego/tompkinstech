@@ -2,6 +2,8 @@ import pool from './db.js';
 import { checkSite } from './checks.js';
 import { sendAlert } from './mailer.js';
 import { pruneOldChecks } from './retention.js';
+import { sendDailySummary } from './dailySummary.js';
+
 
 const INTERVAL_MIN = Number(process.env.CHECK_INTERVAL_MINUTES || 5);
 const PRUNE_INTERVAL_MS = 24 * 60 * 60 * 1000; // once a day
@@ -12,10 +14,21 @@ const QUIET_HOURS_END = 3;   // 3am local time - alerts suppressed in this windo
 // tracks whether a down alert has already been sent for the site's CURRENT outage streak,
 // so quiet hours can suppress sending without losing track of whether one is still owed
 const alertedDown = new Map();
+const DAILY_SUMMARY_HOUR = 7; // 7am local
+let lastSummaryDate = null;
 
 function inQuietHours() {
   const hour = new Date().getHours();
   return hour >= QUIET_HOURS_START && hour < QUIET_HOURS_END;
+}
+
+function maybeSendDailySummary() {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  if (now.getHours() === DAILY_SUMMARY_HOUR && lastSummaryDate !== today) {
+    lastSummaryDate = today;
+    sendDailySummary().catch(err => console.error('daily summary failed:', err));
+  }
 }
 
 async function runOnce() {

@@ -2,7 +2,16 @@ import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 
 const ses = new SESv2Client({ region: process.env.AWS_REGION || 'us-east-1' });
 
-export async function sendAlert(subject, body) {
+export async function sendAlert(subject, body, html) {
+  const content = {
+    Simple: {
+      Subject: { Data: subject },
+      Body: {
+        Text: { Data: body },
+        ...(html ? { Html: { Data: html } } : {})
+      }
+    }
+  };
   const to = process.env.ALERT_EMAIL_TO;
   const from = process.env.ALERT_EMAIL_FROM;
   if (!to || !from) {
@@ -14,7 +23,7 @@ export async function sendAlert(subject, body) {
     new SendEmailCommand({
       FromEmailAddress: from,
       Destination: { ToAddresses: [to] },
-      Content: { Simple: { Subject: { Data: subject }, Body: { Text: { Data: body } } } }
+      Content: content
     })
   );
 }
