@@ -1,261 +1,125 @@
 ---
-export const prerender = false;
+export const prerender = true;
 
-import AdminLayout from '../../layouts/AdminLayout.astro';
-import SiteCard from '../../components/SiteCard.astro';
-import pool from '../../lib/db';
-
-const { rows: sites } = await pool.query(`
-  select
-    s.name, s.url,
-    c.status, c.http_status, c.response_ms, c.ssl_days_remaining, c.error, c.checked_at
-  from sites s
-  left join lateral (
-    select * from checks where site_id = s.id order by checked_at desc limit 1
-  ) c on true
-  order by s.name
-`);
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 ---
-<AdminLayout title="Admin — Monitoring" active="monitoring">
-  <div class="grid gap-5" style="grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));">
-    {sites.map((site) => <SiteCard site={site} />)}
-  </div>
+<Layout title="Home">
+  <Nav active="home" />
 
-  <div class="sv-status-charts">
-    <div class="sv-chart-card">
-      <h2>Today's timeline</h2>
-      <p class="sv-chart-sub">Hover a segment for the exact window</p>
-      <div class="sv-legend">
-        <span class="sv-legend-item"><span class="sv-legend-dot" style="background:#40d497"></span>Operational</span>
-        <span class="sv-legend-item"><span class="sv-legend-dot" style="background:#fbb315"></span>Degraded</span>
-        <span class="sv-legend-item"><span class="sv-legend-dot" style="background:#dc3c3d"></span>Down</span>
+  <!-- HERO -->
+  <section class="max-w-6xl mx-auto px-8 md:px-16 py-24 md:py-28 flex flex-wrap gap-12 items-center">
+    <div class="flex-1 min-w-[320px] flex flex-col gap-6">
+      <div class="font-mono text-xs uppercase tracking-[0.14em] text-ok">Developer &amp; DevOps Engineer</div>
+      <h1 class="text-4xl md:text-5xl font-bold leading-tight">
+	      Michael Tompkins — 10+ years sysadmin & developer experience
+      </h1>
+      <p class="text-lg leading-relaxed text-text-dim max-w-md">
+        Software development and systems administration background — Linux, AWS/EC2, automation. Currently open to a
+        developer or DevOps role
+      </p>
+      <div class="flex flex-wrap gap-4">
+        <a
+          href="#"
+          class="bg-ok text-[#081109] font-mono text-xs uppercase tracking-wider px-6 py-3.5 rounded flex items-center gap-2 min-h-11"
+        >
+          View résumé
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </a>
+        <a
+          href="#"
+          download
+          class="border border-border text-text font-mono text-xs uppercase tracking-wider px-6 py-3.5 rounded flex items-center gap-2 min-h-11"
+        >
+          Download PDF
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 5v14M5 12l7 7 7-7"></path>
+          </svg>
+        </a>
+        <a
+          href="/projects"
+          class="border border-border text-text font-mono text-xs uppercase tracking-wider px-6 py-3.5 rounded flex items-center min-h-11"
+        >
+          View projects
+        </a>
       </div>
-      <div class="sv-readout-wrap">
-        <div class="sv-readout" id="readout">
-          <span class="sv-readout-dot" id="readout-dot"></span>
-          <span id="readout-text">Hover a segment below for the exact time window</span>
+       
+      <div class="flex gap-4 font-mono text-xs uppercase tracking-wider text-text-dim">
+       <a href="mailto:mtompkins82@gmail.com" class="hover:text-text">mtompkins82@gmail.com</a>
+       <a href="https://www.linkedin.com/in/michael-tompkins-596a9b51" target="_blank" rel="noopener noreferrer" class="hover:text-text">LinkedIn</a>
+      </div>
+      <div class="flex-1 min-w-[260px] max-w-[320px] w-full aspect-[3/4] border border-border rounded-lg bg-card overflow-hidden">
+      <img src="/me_headshot.jpg" alt="Michael Tompkins" class="w-full h-full object-cover" />
+    </div>
+  </section>
+
+  <!-- WHAT I DO -->
+  <section class="max-w-6xl mx-auto px-8 md:px-16 pb-20">
+    <div class="font-mono text-xs uppercase tracking-[0.14em] text-text-faint mb-6">What I do</div>
+    <div class="grid gap-5" style="grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));">
+      <div class="bg-card border border-border rounded-md p-7 flex flex-col gap-3">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-ok" aria-hidden="true">
+          <polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+        <h3 class="text-lg font-semibold">Development</h3>
+        <p class="text-sm leading-relaxed text-text-dim">
+          Full-stack builds end to end : from a database schema to UI test automation
+        </p>
+      </div>
+      <div class="bg-card border border-border rounded-md p-7 flex flex-col gap-3">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-ok" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="7" rx="1"></rect><rect x="2" y="14" width="20" height="7" rx="1"></rect>
+          <line x1="6" y1="6.5" x2="6" y2="6.5"></line><line x1="6" y1="17.5" x2="6" y2="17.5"></line>
+        </svg>
+        <h3 class="text-lg font-semibold">Systems &amp; DevOps</h3>
+        <p class="text-sm leading-relaxed text-text-dim">
+          Linux administration, AWS/EC2, networking, and reliability work : backups, VPNs, uptime.
+        </p>
+      </div>
+      <div class="bg-card border border-border rounded-md p-7 flex flex-col gap-3">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-ok" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <h3 class="text-lg font-semibold">Automation</h3>
+        <p class="text-sm leading-relaxed text-text-dim">
+          Automating IP Legal work and plenty of use cases at previous banking client.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONITORING TEASER -->
+  <section class="max-w-6xl mx-auto px-8 md:px-16 pb-24">
+    <div class="bg-bg-2 border border-border rounded-md p-8 flex flex-wrap gap-7 items-center justify-between">
+      <div class="max-w-md">
+        <div class="font-mono text-xs uppercase tracking-wider text-text-faint mb-1">Currently keeping an eye on</div>
+        <p class="text-sm leading-relaxed text-text-dim">
+          Live status and test-automation results for a few sites I run or maintain : full dashboard is behind login.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <div class="flex items-center gap-2 bg-card border border-border rounded px-3.5 py-2.5 font-mono text-xs text-text-dim">
+          <span class="w-2 h-2 rounded-full bg-ok inline-block"></span>healthgardenadvocacy.com
         </div>
-      </div>
-      <div id="timeline-rows"></div>
-      <div class="sv-axis-row">
-        <div></div>
-        <div class="sv-axis-ticks" id="axis-ticks"></div>
+        <div class="flex items-center gap-2 bg-card border border-border rounded px-3.5 py-2.5 font-mono text-xs text-text-dim">
+          <span class="w-2 h-2 rounded-full bg-ok inline-block"></span>dig-itgames.com
+        </div>
+        <div class="flex items-center gap-2 bg-card border border-border rounded px-3.5 py-2.5 font-mono text-xs text-text-dim">
+          <span class="w-2 h-2 rounded-full bg-ok inline-block"></span>games.dig-itgames.com
+        </div>
+        <a href="/admin/login" class="flex items-center gap-1.5 font-mono text-xs text-ok px-1 py-2.5">
+          View dashboard
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7"></path>
+          </svg>
+        </a>
       </div>
     </div>
+  </section>
 
-    <div class="sv-chart-card">
-      <h2>Downtime trend — last 14 days</h2>
-      <p class="sv-chart-sub">Minutes down per day, per site</p>
-      <div class="sv-legend" id="trend-legend"></div>
-      <div id="trend-bars"></div>
-      <div id="trend-labels" class="sv-day-labels"></div>
-    </div>
-  </div>
-</AdminLayout>
-
-<div class="sv-tooltip" id="viz-tooltip"></div>
-
-<style is:global>
-  .sv-status-charts {
-    display: grid;
-    gap: 20px;
-    margin-top: 28px;
-    grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
-  }
-  .sv-chart-card {
-    background: #191e26;
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 10px;
-    padding: 22px;
-  }
-  .sv-chart-card h2 { font-size: 15px; margin: 0 0 4px; color: #efefef; }
-  .sv-chart-sub { font-size: 12px; color: #9aa4b2; margin: 0 0 16px; }
-
-  .sv-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #9aa4b2; margin-bottom: 16px; }
-  .sv-legend-item { display: inline-flex; align-items: center; gap: 6px; }
-  .sv-legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-
-  .sv-readout-wrap { display: flex; justify-content: center; margin-bottom: 14px; }
-  .sv-readout {
-    display: inline-flex; align-items: center; gap: 9px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12.5px;
-    color: #40d497;
-    background: #000;
-    border: 1px solid rgba(64,212,151,0.35);
-    border-radius: 999px;
-    padding: 8px 16px;
-    text-shadow: 0 0 10px rgba(64,212,151,0.45);
-    white-space: nowrap;
-    max-width: 94%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sv-readout-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; background: #3a4150; }
-
-  .sv-timeline-row { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 10px; margin-bottom: 9px; }
-  .sv-timeline-label { font-size: 11.5px; color: #9aa4b2; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sv-timeline-track { position: relative; height: 22px; border-radius: 4px; overflow: hidden; background: #242a34; display: flex; }
-  .sv-seg { height: 100%; min-width: 3px; cursor: default; }
-
-  .sv-axis-row { display: grid; grid-template-columns: 150px 1fr; gap: 10px; margin-top: 2px; }
-  .sv-axis-ticks { position: relative; height: 16px; }
-  .sv-axis-tick { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; color: #9aa4b2; }
-
-  #trend-bars { display: flex; align-items: flex-end; height: 160px; gap: 8px; padding-left: 30px; position: relative; }
-  .sv-day-group { display: flex; align-items: flex-end; gap: 2px; flex: 1; height: 100%; }
-  .sv-bar { width: 100%; max-width: 22px; border-radius: 3px 3px 0 0; cursor: default; }
-  .sv-day-labels { display: flex; gap: 8px; padding-left: 30px; margin-top: 6px; }
-  .sv-day-label { flex: 1; text-align: center; font-size: 10px; color: #9aa4b2; }
-
-  .sv-tooltip {
-    position: fixed;
-    pointer-events: none;
-    background: #efefef;
-    color: #13161b;
-    font-size: 12px;
-    line-height: 1.4;
-    padding: 6px 9px;
-    border-radius: 6px;
-    transform: translate(-50%, -100%);
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity 0.08s ease;
-    z-index: 50;
-  }
-  .sv-tooltip.visible { opacity: 1; }
-</style>
-
-<script>
-  const STATUS_COLOR = { good: '#40d497', warning: '#fbb315', critical: '#dc3c3d' };
-  const STATUS_LABEL = { good: 'Operational', warning: 'Degraded', critical: 'Down' };
-  const SERIES_COLORS = ['#257de0', '#f47230', '#8b5cf6', '#fbb315', '#dc3c3d'];
-
-  function fmtTime(mins) {
-    const h = Math.floor(mins / 60), m = mins % 60;
-    const ampm = h < 12 ? 'AM' : 'PM';
-    const h12 = h % 12 === 0 ? 12 : h % 12;
-    return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
-  }
-  function fmtDuration(mins) {
-    if (mins < 60) return `${mins} min`;
-    const h = Math.floor(mins / 60), m = mins % 60;
-    return `${h}h${m ? ' ' + m + 'm' : ''}`;
-  }
-
-  const tooltip = document.getElementById('viz-tooltip');
-  function showTooltip(el, html) {
-    tooltip.innerHTML = html;
-    tooltip.classList.add('visible');
-    const r = el.getBoundingClientRect();
-    const tw = tooltip.getBoundingClientRect().width;
-    const margin = 8;
-    let left = r.left + r.width / 2;
-    left = Math.min(Math.max(left, tw / 2 + margin), window.innerWidth - tw / 2 - margin);
-    tooltip.style.left = left + 'px';
-    tooltip.style.top = (r.top - 8) + 'px';
-  }
-  function hideTooltip() { tooltip.classList.remove('visible'); }
-
-  async function load() {
-    const res = await fetch('/admin/api/status-metrics');
-    const { timeline, trend } = await res.json();
-
-    // --- timeline ---
-    const readoutDot = document.getElementById('readout-dot');
-    const readoutText = document.getElementById('readout-text');
-    const DEFAULT_READOUT = 'Hover a segment below for the exact time window';
-    function setReadout(status, text) {
-      readoutDot.style.background = STATUS_COLOR[status];
-      readoutDot.style.boxShadow = `0 0 6px ${STATUS_COLOR[status]}`;
-      readoutText.textContent = text;
-    }
-    function clearReadout() {
-      readoutDot.style.background = '#3a4150';
-      readoutDot.style.boxShadow = 'none';
-      readoutText.textContent = DEFAULT_READOUT;
-    }
-
-    const rowsEl = document.getElementById('timeline-rows');
-    timeline.forEach((site) => {
-      const row = document.createElement('div');
-      row.className = 'sv-timeline-row';
-      const label = document.createElement('div');
-      label.className = 'sv-timeline-label';
-      label.textContent = site.site;
-      row.appendChild(label);
-
-      const track = document.createElement('div');
-      track.className = 'sv-timeline-track';
-      site.segments.forEach((seg) => {
-        const pct = ((seg.end - seg.start) / 1440) * 100;
-        const div = document.createElement('div');
-        div.className = 'sv-seg';
-        div.style.width = pct + '%';
-        div.style.background = STATUS_COLOR[seg.status];
-        div.tabIndex = 0;
-        const text = `${STATUS_LABEL[seg.status]} — ${fmtTime(seg.start)} – ${fmtTime(seg.end)} (${fmtDuration(seg.end - seg.start)}) · ${site.site}`;
-        div.addEventListener('mouseenter', () => setReadout(seg.status, text));
-        div.addEventListener('focus', () => setReadout(seg.status, text));
-        div.addEventListener('mouseleave', clearReadout);
-        div.addEventListener('blur', clearReadout);
-        track.appendChild(div);
-      });
-      row.appendChild(track);
-      rowsEl.appendChild(row);
-    });
-
-    const ticks = document.getElementById('axis-ticks');
-    [0, 3, 6, 9, 12, 15, 18, 21, 24].forEach((h) => {
-      const t = document.createElement('div');
-      t.className = 'sv-axis-tick';
-      t.style.left = (h / 24) * 100 + '%';
-      t.textContent = h === 0 ? '12am' : h === 12 ? '12pm' : h < 12 ? h + 'am' : (h - 12) + 'pm';
-      ticks.appendChild(t);
-    });
-
-    // --- trend ---
-    const trendLegend = document.getElementById('trend-legend');
-    trend.sites.forEach((s, i) => {
-      const item = document.createElement('span');
-      item.className = 'sv-legend-item';
-      item.innerHTML = `<span class="sv-legend-dot" style="background:${SERIES_COLORS[i % SERIES_COLORS.length]}"></span>${s}`;
-      trendLegend.appendChild(item);
-    });
-
-    const maxVal = Math.max(...Object.values(trend.trend).flat(), 10);
-    const niceMax = Math.ceil(maxVal / 10) * 10;
-
-    const barsEl = document.getElementById('trend-bars');
-    trend.dates.forEach((date, dayIdx) => {
-      const group = document.createElement('div');
-      group.className = 'sv-day-group';
-      trend.sites.forEach((site, i) => {
-        const val = trend.trend[site][dayIdx];
-        const bar = document.createElement('div');
-        bar.className = 'sv-bar';
-        bar.style.background = SERIES_COLORS[i % SERIES_COLORS.length];
-        bar.style.height = Math.max((val / niceMax) * 100, val > 0 ? 2 : 0) + '%';
-        bar.tabIndex = 0;
-        const info = `<strong>${site}</strong><br>${date}: ${val} min down`;
-        bar.addEventListener('mouseenter', () => showTooltip(bar, info));
-        bar.addEventListener('focus', () => showTooltip(bar, info));
-        bar.addEventListener('mouseleave', hideTooltip);
-        bar.addEventListener('blur', hideTooltip);
-        group.appendChild(bar);
-      });
-      barsEl.appendChild(group);
-    });
-
-    const labelsEl = document.getElementById('trend-labels');
-    trend.dates.forEach((date) => {
-      const d = new Date(date + 'T00:00:00');
-      const lbl = document.createElement('div');
-      lbl.className = 'sv-day-label';
-      lbl.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      labelsEl.appendChild(lbl);
-    });
-  }
-
-  load();
-</script>
+  <Footer />
+</Layout>
