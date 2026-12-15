@@ -92,6 +92,7 @@ async function runOnce() {
 runOnce().catch((err) => console.error('check run failed:', err));
 setInterval(() => {
   runOnce().catch((err) => console.error('check run failed:', err));
+  maybeSendDailySummary();
 }, INTERVAL_MIN * 60 * 1000);
 
 pruneOldChecks().catch((err) => console.error('retention prune failed:', err));
