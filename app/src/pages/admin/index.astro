@@ -127,9 +127,9 @@ const { rows: sites } = await pool.query(`
 </style>
 
 <script>
-  const STATUS_COLOR = { good: '#40d497', warning: '#fbb315', critical: '#dc3c3d' };
-  const STATUS_LABEL = { good: 'Operational', warning: 'Degraded', critical: 'Down' };
-  const SERIES_COLORS = ['#257de0', '#f47230', '#8b5cf6', '#fbb315', '#dc3c3d'];
+    const STATUS_COLOR = { up: '#40d497', degraded: '#fbb315', down: '#dc3c3d' };
+    const STATUS_LABEL = { up: 'Operational', degraded: 'Degraded', down: 'Down' };	
+    const SERIES_COLORS = ['#257de0', '#f47230', '#8b5cf6', '#fbb315', '#dc3c3d'];
 
   function fmtTime(mins) {
     const h = Math.floor(mins / 60), m = mins % 60;
