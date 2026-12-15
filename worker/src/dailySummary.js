@@ -2,7 +2,7 @@ import pool from './db.js';
 import { sendAlert } from './mailer.js';
 import { getTodayTimeline, getDailyDowntimeTrend } from './metrics.js';
 
-const STATUS_COLOR = { good: '#1f9d55', warning: '#b7791f', critical: '#c53030' };
+const STATUS_COLOR = { up: '#40d497', degraded: '#fbb315', down: '#dc3c3d' };
 const STATUS_LABEL = { good: 'Operational', warning: 'Degraded', critical: 'Down' };
 
 function fmtDuration(mins) {
