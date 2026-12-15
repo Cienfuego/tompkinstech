@@ -62,13 +62,13 @@ export async function getDailyDowntimeTrend(days = 14) {
   const trend = {};
   for (const site of sites) {
     const { rows } = await pool.query(
-       `select date_trunc('day', checked_at AT TIME ZONE 'America/New_York') as day, count(*) as down_checks
+      `select to_char(checked_at AT TIME ZONE 'America/New_York', 'YYYY-MM-DD') as day, count(*) as down_checks
        from checks
        where site_id = $1 and checked_at >= $2 and status != 'up'
        group by day`,
       [site.id, since]
     );
-    const byDay = Object.fromEntries(rows.map(r => [r.day.toISOString().slice(0, 10), Number(r.down_checks)]));
+    const byDay = Object.fromEntries(rows.map(r => [r.day, Number(r.down_checks)]));
     trend[site.name] = dates.map(d => (byDay[d] || 0) * CHECK_INTERVAL_MINUTES);
   }
 
